@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>eos — 一条命令，把环境跑起来</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #161a21;
+    --line: #232833;
+    --fg: #e6e9ef;
+    --dim: #9aa4b2;
+    --accent: #6ea8fe;
+    --ok: #58c98b;
+    --warn: #e0b25c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 56px 24px 96px; }
+
+  header h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -0.5px; }
+  header h1 code { color: var(--accent); font-size: 30px; }
+  header p { margin: 0; color: var(--dim); font-size: 16px; }
+
+  h2 {
+    margin: 52px 0 14px;
+    font-size: 19px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  code, pre {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+  }
+  pre {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+  pre .c { color: #6b7684; }
+  pre .k { color: var(--accent); }
+  pre .s { color: var(--ok); }
+  p code, li code, td code {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; font-size: 13px; }
+  td code { font-size: 13px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; color: var(--dim); font-size: 13.5px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--dim);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .ok { color: var(--ok); border-color: #2c4d3b; }
+  .warn { color: var(--warn); border-color: #4d4029; }
+
+  footer { margin-top: 60px; color: #6b7684; font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><code>eos</code> — 一条命令，把环境跑起来</h1>
+  <p>Rez 包管理器 + 启动器。给一个包名，自动补依赖、解析环境、执行命令。</p>
+</header>
+
+<h2>它解决什么问题</h2>
+<div class="cards">
+  <div class="card">
+    <h3>环境不一致</h3>
+    <p>每个人机器上的 python / 依赖 / PATH 都不一样。eos 按 <code>package.py</code> 的声明重建环境，谁跑都一样。</p>
+  </div>
+  <div class="card">
+    <h3>装依赖麻烦</h3>
+    <p>缺包自动补：PyPI 包走 <code>rez pip</code>，内部包走 <code>git clone</code>，都不用手工装。</p>
+  </div>
+  <div class="card">
+    <h3>命令入口分散</h3>
+    <p>每个包用 <code>alias()</code> 声明入口，<code>eosr &lt;包&gt; -- &lt;别名&gt;</code> 直接调。</p>
+  </div>
+</div>
+
+<h2>两个入口</h2>
+<table>
+  <tr><th>命令</th><th>含义</th></tr>
+  <tr>
+    <td><code>eos &lt;子命令&gt;</code></td>
+    <td>管理动作：<code>svc</code> / <code>fetch</code> / <code>pack</code> / <code>doctor</code> / <code>paths</code> 等</td>
+  </tr>
+  <tr>
+    <td><code>eosr &lt;包&gt; -- &lt;命令&gt;</code></td>
+    <td>包请求，永远等价于 <code>eos rez env &lt;包&gt; -- &lt;命令&gt;</code>，没有例外</td>
+  </tr>
+</table>
+
+<h2>一次实际运行</h2>
+<pre><span class="c">REM 起一个 PySide6 窗口</span>
+<span class="k">eosr</span> pyside6 <span class="k">--</span> python -c <span class="s">"from PySide6.QtWidgets import QApplication,QLabel
+app=QApplication([]); l=QLabel('hi'); l.show(); app.exec()"</span>
+
+<span class="c">输出</span>
+Executing command in rez environment: python -c "..."
+Resolved packages:
+  python-3.12.10
+  pyside6-6.12.1
+  shiboken6-6.12.1
+  platform-windows
+  arch-AMD64
+  ...</pre>
+
+<h2>直接跑一个 GitHub 仓库</h2>
+<p>不用先建包、不用手写 <code>package.py</code>：</p>
+<pre><span class="k">eosr</span> https://github.com/owner/repo <span class="k">--</span> cmd /c echo hello
+
+<span class="c">[eos] git: cloning https://github.com/owner/repo.git</span>
+<span class="c">[eos] git: `repo` 没有 package.py，已生成 999.0/package.py 骨架</span>
+<span class="c">[eos] git: `repo` 已就绪</span>
+hello</pre>
+<p style="color:var(--dim);font-size:13.5px">
+  仓库自带 <code>package.py</code> 时直接用；没有就生成骨架（<code>requires</code> 只放 python，
+  入口 <code>PYTHONPATH</code> 指到仓库根）。
+</p>
+
+<h2>录制终端</h2>
+<p><code>eos_term</code> 内置录屏，录出来的就是终端画面本身：</p>
+<pre><span class="k">eos_term.exe</span> --record demo.mp4 --size 1080x1920 --pad --speed 0.2 \
+  --exit-when-done --cmd <span class="s">"cmd.exe /c echo hello"</span></pre>
+<table>
+  <tr><th>参数</th><th>作用</th></tr>
+  <tr><td><code>--size WxH</code></td><td>锁定视频像素尺寸</td></tr>
+  <tr><td><code>--pad</code></td><td>比例不一致时补黑边（竖屏必用）</td></tr>
+  <tr><td><code>--speed 0.2</code></td><td>5 倍慢放</td></tr>
+  <tr><td><code>--exit-when-done</code></td><td>命令跑完自动停录、关窗口</td></tr>
+</table>
+
+<h2>这个页面本身也是例子</h2>
+<p>
+  你正在看的这一页，就是一个 rez 包：仓库里有 <code>999.0/package.py</code>，
+  跑 <code>eosr eos_intro -- eos_intro_serve</code> 起服务。
+  依赖只有 python 标准库 —— 所以 clone 完就能用，不用等 pip。
+</p>
+
+<h2>常用命令</h2>
+<pre><span class="k">eos</span> paths                        <span class="c"># 看实例、安装路径、数据根</span>
+<span class="k">eos</span> doctor                       <span class="c"># 体检</span>
+<span class="k">eos</span> fetch --check-only           <span class="c"># 看缺哪些包（不装）</span>
+<span class="k">eos</span> svc status &lt;服务&gt;            <span class="c"># 服务状态</span>
+<span class="k">eosr</span> l_tray -- st                <span class="c"># 起托盘</span></pre>
+
+<footer>
+  eos · 由 <code>eosr</code> 拉起的静态页 · 单端口 · 无外部依赖
+</footer>
+
+</div>
+</body>
+</html>
