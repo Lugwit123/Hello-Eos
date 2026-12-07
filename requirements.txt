@@ -1,0 +1,9 @@
+# Hello-Eos 的依赖。
+#
+# eos clone 后会读这个文件，按需 fetch 每一行到货架，并把包名写进
+# 生成的 999.0/package.py 的 requires。所以这里写的必须能在 PyPI 上找到同名包。
+#
+# 只列真正用到的：这个站只有 serve.py（http.server），flask 是演示用 ——
+# 用来验证「requirements.txt 里的依赖会被自动装进环境」这条链路。
+
+flask
