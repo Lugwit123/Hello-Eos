@@ -1,0 +1,11 @@
+restructure: plain git repo, no rez metadata
+
+The point of this repo is to exercise the git-library -> rez-package
+conversion in eos, so it must NOT ship a package.py. Flattened layout:
+
+  serve.py          static server (stdlib only)
+  site/index.html   the page
+  README.md
+
+eos clones it and generates 999.0/package.py with an inferred alias
+(pick_entry_script finds serve.py).

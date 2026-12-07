@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 
 DEFAULT_PORT = 8777
-# `src/serve.py` → 包根 → `site/`。包根在 clone 下来之后位置不定（rez 也可能把它
-# 挂到别的路径），所以按 `__file__` 往上推，不写死。
-SITE = Path(__file__).resolve().parent.parent / "site"
+# 这个仓库是**普通 git 库**，不是 rez 包：`serve.py` 和 `site/` 都在根目录。
+# eos clone 下来后会生成 `999.0/package.py`，但源码仍在仓库根 —— 所以这里按
+# `__file__` 同级找 `site/`，不依赖任何 rez 目录约定。
+SITE = Path(__file__).resolve().parent / "site"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
